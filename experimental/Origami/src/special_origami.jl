@@ -1,4 +1,16 @@
 # Absolutely no guarantee for any meaningful distribution. Just ad-hoc for now.
+@doc raw"""
+    random_origami(d::Integer)
+
+Return a random origami of degree `d`, built from a random power of a random ``d``-cycle and a random permutation.
+It is meant for testing; the distribution is not uniform on the equivalence classes of origamis.
+
+# Examples
+```jldoctest
+julia> degree(random_origami(5))
+5
+```
+"""
 function random_origami(d::Integer)
   @req d >= 1 "degree must be positive"
   G = symmetric_group(d)
@@ -10,6 +22,18 @@ function random_origami(d::Integer)
   return origami(other, cyc^rand(1:d); check=false)
 end
 
+@doc raw"""
+    staircase_origami(length::Integer, height::Integer, steps::Integer)
+
+Return the staircase origami with `steps` steps, each consisting of a row of `length` squares and a column of
+`height` further squares, in normal form.
+
+# Examples
+```jldoctest
+julia> staircase_origami(2, 0, 3)
+Origami ((1,2)(3,4)(5,6),(2,3)(4,5), 6)
+```
+"""
 function staircase_origami(length::Integer, height::Integer, steps::Integer)
   sum_l_h = length + height
   G = symmetric_group(steps * sum_l_h)
@@ -37,6 +61,18 @@ function staircase_origami(length::Integer, height::Integer, steps::Integer)
   return normal_form(origami(h, v))
 end
 
+@doc raw"""
+    x_origami(half_degree::Integer)
+
+Return the X-origami of degree ``2n`` for ``n`` = `half_degree`, in normal form. Its horizontal permutation is the
+cycle ``(1, 2, \dots, 2n)`` and its vertical permutation is ``(1, 2)(3, 4) \cdots (2n - 1, 2n)``.
+
+# Examples
+```jldoctest
+julia> x_origami(2)
+Origami ((1,2,3,4),(1,2)(3,4), 4)
+```
+"""
 function x_origami(half_degree::Integer)
   G = symmetric_group(2*half_degree)
   sigma_h = cperm(G, 1:(2 * half_degree))
@@ -49,6 +85,18 @@ function x_origami(half_degree::Integer)
   return normal_form(origami(sigma_h, sigma_v))
 end
 
+@doc raw"""
+    elevator_origami(length::Integer, height::Integer, steps::Integer)
+
+Return the elevator origami with `steps` steps, each consisting of a row of `length` squares and a column of
+`height` further squares, where the last step is glued to the first one, in normal form.
+
+# Examples
+```jldoctest
+julia> elevator_origami(2, 0, 3)
+Origami ((1,2)(3,5)(4,6),(1,3)(2,4)(5,6), 6)
+```
+"""
 function elevator_origami(length::Integer, height::Integer, steps::Integer)
   # all cycles must live in the same symmetric group, otherwise multiplying
   # them fails with "the groups have different degrees"

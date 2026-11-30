@@ -20,6 +20,7 @@ vertical_perm(o::Origami)
 degree(o::Origami)
 perm_group(o::Origami)
 are_equivalent(o1::Origami, o2::Origami)
+from_GAP_origami(o::GapObj)
 ```
 
 ## Computing attributes of origamis
@@ -28,7 +29,8 @@ Gluing the squares produces a closed translation surface. At most of the corners
 total angle is $2\pi$, but at finitely many points, the singularities, it is a larger multiple of $2\pi$. The
 functions in this section compute invariants of this surface: its stratum (the degrees of the singularities)
 and genus, the index of its monodromy group, the sum of its Lyapunov exponents, its automorphisms (translations
-and point reflections), whether it is hyperelliptic, and its decomposition into maximal horizontal cylinders.
+and point reflections), whether it is hyperelliptic, its decomposition into maximal horizontal cylinders,
+its deck group, whether it is normal, and its systolic ratio.
 
 ```@docs
 stratum(o::Origami)
@@ -39,6 +41,11 @@ translations(o::Origami)
 point_reflections(o::Origami)
 is_hyperelliptic(o::Origami)
 cylinder_structure(o::Origami)
+deck_group(o::Origami)
+in_deck_group(o::Origami, sigma::PermGroupElem)
+is_normal(o::Origami)
+automorphism_list(o::Origami)
+systolic_ratio(o::Origami)
 ```
 
 ## Normal forms of origamis
@@ -48,6 +55,7 @@ origamis are equivalent if and only if their normal forms coincide.
 
 ```@docs
 normal_form(o::Origami)
+normalform_conjugators(o::Origami)
 ```
 
 ## ${\rm SL}_2(\mathbb{Z})$ actions on origamis
@@ -67,6 +75,48 @@ action_t(o::Origami)
 action_s_inv(o::Origami)
 action_t_inv(o::Origami)
 action_sl2(A::ZZMatrix, o::Origami)
+veech_group(o::Origami)
+veech_group_and_orbit(o::Origami)
+veech_group_is_even(o::Origami)
+```
+
+## Special origamis
+
+These functions construct some families of origamis that often serve as examples, and random origamis for testing.
+
+```@docs
+x_origami(half_degree::Integer)
+staircase_origami(length::Integer, height::Integer, steps::Integer)
+elevator_origami(length::Integer, height::Integer, steps::Integer)
+random_origami(d::Integer)
+```
+
+## Normal origamis
+
+An origami is normal if its deck group acts transitively on the fibres of the covering, see `is_normal`. A normal
+origami is determined by a finite group $G$ and two generators $h$ and $v$ of $G$: the squares are the elements of
+$G$, and square $x$ is glued to square $hx$ on the right and to square $vx$ on top. Two such triples give
+equivalent origamis if and only if an automorphism of $G$ maps one pair of generators to the other.
+
+```@docs
+normal_stored_origami(h::PermGroupElem, v::PermGroupElem, g::GAPGroup)
+as_permutation_representation(o::Normal_stored_origami)
+all_normal_origamis_by_degree(n::Int)
+all_normal_origamis_from_group(g::GAPGroup)
+```
+
+## Enumerating origamis
+
+`origamis` lists all origamis of a given degree in a given stratum. It enumerates the cylinder diagrams of the
+stratum, the lengths of the separatrices and heights of the cylinders that fit the degree, and the twists of the
+cylinders. The other functions in this section expose these steps.
+
+```@docs
+origamis(stratum::Vector{Int}, degree::Int)
+CylinderDiagram
+cylinders(cylinder_diagram::CylinderDiagram)
+possible_lengths_and_heights(cyl_diagram::CylinderDiagram, degree::Int)
+origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram, lengths::Vector{Int}, heights::Vector{Int}, deg::Int)
 ```
 
 ## Homology of origamis

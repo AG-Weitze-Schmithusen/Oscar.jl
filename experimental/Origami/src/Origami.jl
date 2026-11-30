@@ -42,6 +42,20 @@ function origami(h::PermGroupElem, v::PermGroupElem; check=true)
 end
 
 # ugly workaround
+@doc raw"""
+    from_GAP_origami(o::GapObj)
+
+Convert an origami object of the GAP package Origami into an OSCAR `Origami`.
+
+# Examples
+```jldoctest
+julia> o = x_origami(2)
+Origami ((1,2,3,4),(1,2)(3,4), 4)
+
+julia> from_GAP_origami(GapObj(o))
+Origami ((1,2,3,4),(1,2)(3,4), 4)
+```
+"""
 function from_GAP_origami(o::GapObj)
   d = GAP.Globals.DegreeOrigami(o)::Int
   G = symmetric_group(d)
@@ -190,6 +204,27 @@ function genus(o::Origami)
   return ZZ(div(sum(stratum(o)) + 2, 2))
 end
 
+@doc raw"""
+    veech_group(o::Origami)
+
+Return the Veech group of `o`, a subgroup of finite index in ``{\rm SL}_2(\mathbb{Z})``.
+
+The Veech group is the stabilizer of `o` under the action of ``{\rm SL}_2(\mathbb{Z})``. It is computed from the orbit of
+`o` under this action, using [`action_s`](@ref), [`action_t`](@ref) and [`normal_form`](@ref), and returned as a
+modular subgroup given by the action of ``S`` and ``T`` on its left cosets, that is, on the orbit.
+
+# Examples
+```jldoctest
+julia> o = origami(cperm([1,2,5],[3,4,6]), cperm([1,2],[5,6]))
+Origami ((1,2,5)(3,4,6),(1,2)(5,6), 6)
+
+julia> G = veech_group(o)
+modular subgroup of index 10
+
+julia> index(G)
+10
+```
+"""
 function veech_group(o::Origami)
   o = normal_form(o)
 
@@ -369,6 +404,30 @@ function cylinder_structure(o::Origami)
   return cyl_tuples
 end
 
+@doc raw"""
+    veech_group_and_orbit(o::Origami)
+
+Return the Veech group of `o` together with the orbit of `o` under ``{\rm SL}_2(\mathbb{Z})``, as a named tuple with
+the following entries:
+
+- `veech_group`: the Veech group, as returned by [`veech_group`](@ref),
+- `orbit`: the orbit of `o`, as a list of origamis in normal form, starting with the normal form of `o`,
+- `matrices`: for every origami in `orbit` a matrix `A` with `action_sl2(A, o)` equivalent to it.
+
+# Examples
+```jldoctest
+julia> o = origami(cperm([1,2,5],[3,4,6]), cperm([1,2],[5,6]))
+Origami ((1,2,5)(3,4,6),(1,2)(5,6), 6)
+
+julia> r = veech_group_and_orbit(o);
+
+julia> length(r.orbit)
+10
+
+julia> are_equivalent(action_sl2(r.matrices[2], o), r.orbit[2])
+true
+```
+"""
 function veech_group_and_orbit(o::Origami)
   o = normal_form(o)
 
@@ -414,6 +473,21 @@ function veech_group_and_orbit(o::Origami)
   return (veech_group = group, orbit = orbit, matrices = matrices)
 end
 
+@doc raw"""
+    veech_group_is_even(o::Origami)
+
+Return whether the Veech group of `o` contains ``-I``, that is, whether `o` is equivalent to its image under the
+rotation by ``\pi``.
+
+# Examples
+```jldoctest
+julia> veech_group_is_even(x_origami(2))
+true
+
+julia> veech_group_is_even(origami(cperm([1,2,3,4,5],[6,7]), cperm([1,6,8],[2,7])))
+false
+```
+"""
 function veech_group_is_even(o::Origami)
   q = action_s(action_s(o))
 	return are_equivalent(o, q)
@@ -489,6 +563,22 @@ function point_reflections(o::Origami)
   return unique!(result)
 end
 
+@doc raw"""
+    automorphism_list(o::Origami)
+
+Return the automorphisms of `o` as permutations of its squares: first the translations, see
+[`translations`](@ref), then the point reflections, see [`point_reflections`](@ref).
+
+# Examples
+```jldoctest
+julia> automorphism_list(x_origami(2))
+4-element Vector{PermGroupElem}:
+ ()
+ (1,3)(2,4)
+ (1,2)(3,4)
+ (1,4)(2,3)
+```
+"""
 function automorphism_list(o::Origami)
   return vcat(translations(o), point_reflections(o))
 end

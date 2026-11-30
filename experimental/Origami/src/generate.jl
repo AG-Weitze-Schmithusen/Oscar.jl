@@ -1,5 +1,18 @@
 # TODO: correct typing
 
+@doc raw"""
+    cylinders(cylinder_diagram::CylinderDiagram)
+
+Return the cylinders of `cylinder_diagram`, each as the pair of the separatrices on its bottom and on its top.
+
+# Examples
+```jldoctest
+julia> cylinders(CylinderDiagram([[0], [1, 2]], [[1], [0, 2]]))
+2-element Vector{Vector{Vector{Int64}}}:
+ [[0], [1]]
+ [[1, 2], [0, 2]]
+```
+"""
 function cylinders(cylinder_diagram::CylinderDiagram)
   result = Vector{Vector{Vector{Int}}}()
   for i in 1:(cylinder_diagram.cycles_count)
@@ -85,6 +98,24 @@ end
 
 # get origamis from cylinder diagram and realizable lengths
 # from surface_dynamics by Vincent, Delecroix et al.
+@doc raw"""
+    origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram, lengths::Vector{Int}, heights::Vector{Int}, deg::Int)
+
+Return the origamis of degree `deg` that realize `cyl_diagram` with the given lengths of the separatrices and heights
+of the cylinders, one for every choice of twists of the cylinders. The entry `lengths[k + 1]` is the length of the
+separatrix with label ``k``.
+
+# Examples
+```jldoctest
+julia> c = CylinderDiagram([[0, 2, 1]], [[0, 2, 1]]);
+
+julia> origami_from_cylinder_coordinates(c, [1, 1, 1], [1], 3)
+3-element Vector{Oscar.Origami}:
+ Origami ((1,2,3),(1,3), 3)
+ Origami ((1,2,3),(2,3), 3)
+ Origami ((1,2,3),(1,2), 3)
+```
+"""
 function origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram,
   lengths::Vector{Int}, heights::Vector{Int}, deg::Int)
   # the total width of each cylinder is the sum of the lengths of the separatrices
@@ -150,12 +181,24 @@ function origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram,
 end
 
 
-"""
-Enumerate all realizable separatrix lengths and cylinder heights
-for square-tiled surfaces of total area `degree`.
+@doc raw"""
+    possible_lengths_and_heights(cyl_diagram::CylinderDiagram, degree::Int)
 
-This is a translation of surface_dynamics' `CylinderDiagram.widths_and_heights_iterator`.
-https://flatsurf.github.io/surface-dynamics/, last changed on 07/08/2026.
+Return all lengths of the separatrices and heights of the cylinders with which `cyl_diagram` is realized by an origami
+of degree `degree`, as a list of pairs `(lengths, heights)`. The entry `lengths[k + 1]` is the length of the separatrix
+with label ``k``. See [`origami_from_cylinder_coordinates`](@ref) for the origamis with these data.
+
+This is a translation of `CylinderDiagram.widths_and_heights_iterator` from the program surface_dynamics,
+see https://flatsurf.github.io/surface-dynamics/.
+
+# Examples
+```jldoctest
+julia> c = CylinderDiagram([[0, 2, 1]], [[0, 2, 1]]);
+
+julia> possible_lengths_and_heights(c, 3)
+1-element Vector{Tuple{Vector{Int64}, Vector{Int64}}}:
+ ([1, 1, 1], [1])
+```
 """
 function possible_lengths_and_heights(cyl_diagram::CylinderDiagram, degree::Int)
 
@@ -269,6 +312,20 @@ end
 # so far only genus 2 & 3 supported
 # other strata may still be explored manually by using the read_cylinder_diagrams function
 # genus 3 still contains errors and is thus not available right now, but will hopefully be fixed soon.
+@doc raw"""
+    origamis(stratum::Vector{Int}, degree::Int)
+
+Return the set of all origamis of degree `degree` in the given stratum, one for every equivalence class.
+
+The origamis are enumerated via the cylinder diagrams of the stratum, following the program surface_dynamics. The
+supported strata are ``[2]``, ``[1, 1]``, ``[4]``, ``[2, 2]``, ``[1, 1, 2]`` and ``[1, 1, 1, 1]``.
+
+# Examples
+```jldoctest
+julia> length(origamis([1, 1], 4))
+10
+```
+"""
 function origamis(stratum::Vector{Int}, degree::Int)::Set{Origami}
   file_name = ""
   if stratum == [1, 1]

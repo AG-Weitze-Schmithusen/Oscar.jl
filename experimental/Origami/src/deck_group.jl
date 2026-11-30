@@ -75,6 +75,18 @@ function deck_group(o::Origami)
   return permutation_group(degree(o), deck)
 end
 
+@doc raw"""
+    is_normal(o::Origami)
+
+Return whether `o` is normal, that is, whether its deck group acts transitively on the fibres of the covering of the
+once-punctured torus. Equivalently, the order of the deck group equals the degree of `o`.
+
+# Examples
+```jldoctest
+julia> is_normal(origami(cperm([1,2,3,4,5]), cperm()))
+true
+```
+"""
 function is_normal(o::Origami)
   # the deck group acts freely on each fibre, so its order is at most the degree
   return order(deck_group(o)) == degree(o)

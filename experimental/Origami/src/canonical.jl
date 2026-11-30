@@ -79,6 +79,24 @@ function _candidate_for_root(root::Int, h::Vector{Int}, v::Vector{Int})
   return (candidate_h, candidate_v, old_to_new)
 end
 
+@doc raw"""
+    normalform_conjugators(o::Origami)
+
+Return, for every square ``i`` of `o`, the permutation that renumbers the squares by a breadth-first search through
+the right and upper neighbours, starting with square ``i`` as square ``1``. Conjugating the horizontal and the
+vertical permutation of `o` by these permutations gives the candidates for the normal form; [`normal_form`](@ref)
+is the smallest of them.
+
+# Examples
+```jldoctest
+julia> normalform_conjugators(x_origami(2))
+4-element Vector{PermGroupElem}:
+ ()
+ (1,3,2)
+ (1,3)(2,4)
+ (1,2,4)
+```
+"""
 function normalform_conjugators(o::Origami)
   x = horizontal_perm(o)
   y = vertical_perm(o)

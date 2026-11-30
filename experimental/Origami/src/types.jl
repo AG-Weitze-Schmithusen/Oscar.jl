@@ -15,6 +15,22 @@ end
 # the bijection between the cycles of the bot/top permutation
 # is given implicitly by using lists and considering the order
 # of the cycles
+@doc raw"""
+    CylinderDiagram(bot::Vector{Vector{Int}}, top::Vector{Vector{Int}})
+
+A cylinder diagram, that is, the combinatorics of a decomposition of a translation surface into horizontal
+cylinders. The separatrices are labelled ``0, 1, 2, \dots``; the ``i``-th cylinder has the separatrices `bot[i]` on its
+bottom and `top[i]` on its top, each in their order along the boundary.
+
+# Examples
+```jldoctest
+julia> c = CylinderDiagram([[0, 2, 1]], [[0, 2, 1]]);
+
+julia> cylinders(c)
+1-element Vector{Vector{Vector{Int64}}}:
+ [[0, 2, 1], [0, 2, 1]]
+```
+"""
 struct CylinderDiagram
   bot::Vector{Vector{Int}}
   top::Vector{Vector{Int}}

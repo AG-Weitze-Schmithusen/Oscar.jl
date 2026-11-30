@@ -1,3 +1,18 @@
+@doc raw"""
+    systolic_ratio(o::Origami)
+
+Return the systolic ratio of `o`, that is, the square of the length of a shortest closed geodesic divided by the
+area, where every square has area ``1``. The result is a floating point number.
+
+# Examples
+```jldoctest
+julia> o = origami(cperm([1,8,4,6,2,3,5]), cperm([2,5,7,6,8]))
+Origami ((1,8,4,6,2,3,5),(2,5,7,6,8), 8)
+
+julia> systolic_ratio(o)
+0.125
+```
+"""
 function systolic_ratio(ori::Origami)
   return Float64(GAP.Globals.SystolicRatio(GapObj(ori)).systolic_ratio)
 end
