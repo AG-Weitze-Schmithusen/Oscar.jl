@@ -17,6 +17,44 @@ function modular_subgroup(s::PermGroupElem, t::PermGroupElem; check::Bool)
 end
 
 @doc raw"""
+    projectivization(G::ModularGroup)
+
+Return the image of `G` under the natural projection
+``\mathrm{SL}_2(\mathbb{Z}) \to \mathrm{PSL}_2(\mathbb{Z})``
+as a `ProjectiveModularGroup`.
+
+The right coset action is obtained by identifying cosets exchanged by ``-I``,
+whose action is `s_right_perm(G)^2`. The resulting cosets are numbered by
+increasing least original coset number, so coset `1` remains the identity coset.
+If ``-I \in G``, the coset actions and index are unchanged; otherwise the
+index is halved.
+"""
+function projectivization(G::ModularGroup)
+  s = s_right_perm(G)
+  t = t_right_perm(G)
+  z = s^2
+
+  if 1^z == 1
+    return projective_modular_subgroup(s, t; check=false)
+  end
+
+  # The central involution acts freely; the same pairs give both induced actions.
+  orbit = zeros(Int, index(G))
+  reps = Int[]
+  for k in 1:index(G)
+    if orbit[k] == 0
+      push!(reps, k)
+      orbit[k] = length(reps)
+      orbit[k^z] = length(reps)
+    end
+  end
+
+  ps = perm([orbit[k^s] for k in reps])
+  pt = perm([orbit[k^t] for k in reps])
+  return projective_modular_subgroup(ps, pt; check=false)
+end
+
+@doc raw"""
     modular_subgroup_via_right_action(s::PermGroupElem, t::PermGroupElem; check::Bool=true)
 
 Construct a `ModularGroup` object corresponding to the finite-index subgroup
