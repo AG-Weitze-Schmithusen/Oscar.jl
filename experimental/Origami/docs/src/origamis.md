@@ -150,7 +150,7 @@ examples below, $p_*(H) = \mathbb{Z}^2$, so the index is $8^2 = 64$.
 
 ```@docs
 homology(o::Origami)
-non_taut_part_of_homology(o::Origami, homology_basis)
+non_taut_part_of_homology(o::Origami, homology_basis::ZZMatrix)
 action_of_matrix_on_homology(o::Origami, a::Matrix)
 action_of_matrix_on_non_taut(o::Origami, a::Matrix)
 shadow_veech_group(o::Origami)

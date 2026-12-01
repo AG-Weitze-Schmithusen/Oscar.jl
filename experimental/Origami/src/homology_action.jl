@@ -1,7 +1,14 @@
+# Convert a GAP list of integer vectors of length `ncols` into a ZZMatrix whose rows are these vectors.
+function _rows_to_matrix(rows::GapObj, ncols::Int)
+  GAP.Globals.Length(rows) == 0 && return zero_matrix(ZZ, 0, ncols)
+  return matrix(ZZ, rows)
+end
+
 @doc raw"""
     homology(o::Origami)
 
-Return a ``\mathbb{Z}``-basis of the homology ``H = H_1(X, \mathbb{Z})`` of the origami `o`.
+Return a ``\mathbb{Z}``-basis of the homology ``H = H_1(X, \mathbb{Z})`` of the origami `o`, as a matrix whose rows are
+the basis vectors.
 
 The homology is computed as cellular homology with the ``d`` squares of `o` as 2-cells. Let ``\sigma_i`` be the bottom
 edge and ``\xi_i`` the left edge of the ``i``-th square. An element of ``H`` is written as a formal linear combination of
@@ -17,24 +24,24 @@ julia> o = origami(cperm([1,2,3,4,5],[6,7]), cperm([1,6,8],[2,7]))
 Origami ((1,2,3,4,5)(6,7),(1,6,8)(2,7), 8)
 
 julia> homology(o)
-6-element Vector{Any}:
- GAP: [ 0, 0, 1, 1, 1, -1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, -2, 0 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 ]
+[0   0   1   1   1   -1   0   0   1    0    0   -1   0   0   -1   0]
+[0   0   0   0   0    0   1   0   0   -1    0    0   0   0   -2   0]
+[0   0   0   0   0    0   0   1   0    0   -1    0   0   0    0   0]
+[0   0   0   0   0    0   0   0   0    0    0    0   1   0    0   0]
+[0   0   0   0   0    0   0   0   0    0    0    0   0   1    0   0]
+[0   0   0   0   0    0   0   0   0    0    0    0   0   0    0   1]
 ```
 """
 function homology(o::Origami)
-  return GAP.gap_to_julia(GAP.Globals.HomologyOrigami(GapObj(o)))
+  return _rows_to_matrix(GAP.Globals.HomologyOrigami(GapObj(o)), 2 * degree(o))
 end
 
 @doc raw"""
-    non_taut_part_of_homology(o::Origami, homology_basis)
+    non_taut_part_of_homology(o::Origami, homology_basis::ZZMatrix)
 
-Return a ``\mathbb{Z}``-basis of the non-tautological part ``H^{NT}`` of the homology of the origami `o`, with respect
-to the basis `homology_basis` of the homology, for example the one returned by [`homology`](@ref).
+Return a ``\mathbb{Z}``-basis of the non-tautological part ``H^{NT}`` of the homology of the origami `o`, computed from
+the basis `homology_basis` of the homology, for example the one returned by [`homology`](@ref). The result is a matrix
+whose rows are the basis vectors, represented in ``\mathbb{Z}^{2d}`` as in [`homology`](@ref).
 
 ``H^{NT}`` is the kernel of ``p_*\colon H \to H_1(E, \mathbb{Z}) \cong \mathbb{Z}^2`` for the covering ``p\colon X \to E``
 of the torus. It has rank ``2g - 2``, where ``g`` is the genus of `o`, is invariant under the action of the affine group
@@ -50,24 +57,23 @@ julia> o = origami(cperm([1,2,3,4,5],[6,7]), cperm([1,6,8],[2,7]))
 Origami ((1,2,3,4,5)(6,7),(1,6,8)(2,7), 8)
 
 julia> non_taut_part_of_homology(o, homology(o))
-4-element Vector{Any}:
- GAP: [ 0, 0, 1, 1, 1, -1, 0, -2, 1, 0, 2, -1, 0, 0, -1, -1 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 1, -1, 0, -1, 1, 0, 0, 0, -2, 2 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, -1 ]
- GAP: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, -1 ]
+[0   0   1   1   1   -1   0   -2   1    0   2   -1   0   0   -1   -1]
+[0   0   0   0   0    0   1   -1   0   -1   1    0   0   0   -2    2]
+[0   0   0   0   0    0   0    0   0    0   0    0   1   0    0   -1]
+[0   0   0   0   0    0   0    0   0    0   0    0   0   1    0   -1]
 ```
 """
-function non_taut_part_of_homology(o::Origami, homology_basis)
-  return GAP.gap_to_julia(
-    GAP.Globals.NonTautPartOfHomologyOrigami(GapObj(o), GapObj(homology_basis)))
+function non_taut_part_of_homology(o::Origami, homology_basis::ZZMatrix)
+  rows = [[Int(homology_basis[i, j]) for j in 1:ncols(homology_basis)] for i in 1:nrows(homology_basis)]
+  nt = GAP.Globals.NonTautPartOfHomologyOrigami(GapObj(o), GapObj(rows; recursive=true))
+  return _rows_to_matrix(nt, 2 * degree(o))
 end
 
 @doc raw"""
     action_of_matrix_on_homology(o::Origami, a::Matrix)
 
 Return the action of an affine homeomorphism of the origami `o` with derivative `a` on the homology of `o`, with respect
-to the basis returned by [`homology`](@ref). The result is a matrix in ``{\rm Sp}_{2g}(\mathbb{Z})``, given as the list
-of its rows.
+to the basis returned by [`homology`](@ref). The result is a matrix in ``{\rm Sp}_{2g}(\mathbb{Z})``.
 
 It is assumed that `o` has no nontrivial translations.
 
@@ -77,18 +83,16 @@ julia> o = origami(cperm([1,2,3,4,5],[6,7]), cperm([1,6,8],[2,7]))
 Origami ((1,2,3,4,5)(6,7),(1,6,8)(2,7), 8)
 
 julia> action_of_matrix_on_homology(o, [1 10; 0 1])
-6-element Vector{Any}:
- GAP: [ 1, -2, -2, 2, 0, 0 ]
- GAP: [ -5, -11, -2, 2, 5, 0 ]
- GAP: [ -5, -14, -3, 4, 5, 10 ]
- GAP: [ -10, -26, -6, 7, 10, 10 ]
- GAP: [ -10, -26, -6, 6, 11, 0 ]
- GAP: [ 0, 0, 0, 0, 0, 1 ]
+[  1    -2   -2   2    0    0]
+[ -5   -11   -2   2    5    0]
+[ -5   -14   -3   4    5   10]
+[-10   -26   -6   7   10   10]
+[-10   -26   -6   6   11    0]
+[  0     0    0   0    0    1]
 ```
 """
 function action_of_matrix_on_homology(o::Origami, a::Matrix)
-  return GAP.gap_to_julia(
-    GAP.Globals.ActionOfMatrixOnHom(GapObj(o), GapObj(a)))
+  return matrix(ZZ, GAP.Globals.ActionOfMatrixOnHom(GapObj(o), GapObj(a)))
 end
 
 @doc raw"""
@@ -96,7 +100,7 @@ end
 
 Return the action of an affine homeomorphism of the origami `o` with derivative `a` on the non-tautological part of the
 homology of `o`. The bases are the ones returned by [`homology`](@ref) and [`non_taut_part_of_homology`](@ref). The
-result is a matrix in ``{\rm Sp}_{2g-2}(\mathbb{Z})``, given as the list of its rows.
+result is a matrix in ``{\rm Sp}_{2g-2}(\mathbb{Z})``.
 
 It is assumed that `o` has no nontrivial translations.
 
@@ -106,16 +110,15 @@ julia> o = origami(cperm([1,2,3,4,5],[6,7]), cperm([1,6,8],[2,7]))
 Origami ((1,2,3,4,5)(6,7),(1,6,8)(2,7), 8)
 
 julia> Oscar.action_of_matrix_on_non_taut(o, [1 10; 0 1])
-4-element Vector{Any}:
- GAP: [ 5, 0, 2, 0 ]
- GAP: [ -1, -9, 2, 5 ]
- GAP: [ -8, 0, -3, 0 ]
- GAP: [ 2, -20, 6, 11 ]
+[ 5     0    2    0]
+[-1    -9    2    5]
+[-8     0   -3    0]
+[ 2   -20    6   11]
 ```
 """
 function action_of_matrix_on_non_taut(o::Origami, a::Matrix)
-  return GAP.gap_to_julia(
-    GAP.Globals.ActionOfMatrixOnNonTaut(GapObj(o), GapObj(a)))
+  m = GAP.Globals.ActionOfMatrixOnNonTaut(GapObj(o), GapObj(a))
+  return _rows_to_matrix(m, GAP.Globals.Length(m)::Int)
 end
 
 @doc raw"""
