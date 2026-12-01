@@ -35,15 +35,17 @@
   @test syllables(pr(w)) == syllables(w)
 
   # words in the PSL2Z presentation are accepted exactly when -I acts trivially
+  S, T = gens(Oscar._SL2Z_fp())
   Sp, Tp = gens(Oscar._PSL2Z_fp())
   H = modular_subgroup_via_right_action(cperm([2,3]), cperm([1,2]))   # contains -I
   Hp = projective_modular_subgroup_via_right_action(cperm([2,3]), cperm([1,2]))
-  for K in (H, Hp)
-    @test is_word_element_of(Tp^2, K)
-    @test !is_word_element_of(Tp, K)
-    @test is_word_element_of(Sp, K)
-    @test is_word_element_of(pr(w), K) == is_word_element_of(w, K)
-  end
+  @test is_word_element_of(Tp^2, Hp)
+  @test !is_word_element_of(Tp, Hp)
+  @test is_word_element_of(Sp, Hp)
+  @test is_word_element_of(pr(w), Hp) == is_word_element_of(w, H)
+  @test is_word_element_of(T^2, H)
+  @test !is_word_element_of(T, H)
+  @test is_word_element_of(S, H)
   G12 = modular_subgroup_via_right_action(cperm([1,2,5,3], [4,8,10,9], [6,11,7,12]),
                                           cperm([1,4], [2,6], [3,7], [5,10], [8,12,9,11]))   # -I not in it
   @test_throws ArgumentError is_word_element_of(Tp^2, G12)

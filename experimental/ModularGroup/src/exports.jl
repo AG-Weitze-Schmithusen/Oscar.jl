@@ -12,7 +12,7 @@ export projective_modular_subgroup_via_right_action
 export projective_s_t_presentation
 export r_right_perm
 export right_coset_representatives
-export SL2Z_to_PSL2Z
+export sl2z_to_psl2z
 export s_right_perm
 export s_t_decomposition
 export s_t_presentation
