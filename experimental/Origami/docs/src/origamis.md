@@ -116,7 +116,7 @@ origamis(stratum::Vector{Int}, degree::Int)
 CylinderDiagram
 cylinders(cylinder_diagram::CylinderDiagram)
 possible_lengths_and_heights(cyl_diagram::CylinderDiagram, degree::Int)
-origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram, lengths::Vector{Int}, heights::Vector{Int}, deg::Int)
+origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram, lengths::Vector{Int}, heights::Vector{Int}, degree::Int)
 ```
 
 ## Homology of origamis

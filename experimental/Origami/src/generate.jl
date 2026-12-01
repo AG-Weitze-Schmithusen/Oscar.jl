@@ -99,9 +99,9 @@ end
 # get origamis from cylinder diagram and realizable lengths
 # from surface_dynamics by Vincent, Delecroix et al.
 @doc raw"""
-    origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram, lengths::Vector{Int}, heights::Vector{Int}, deg::Int)
+    origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram, lengths::Vector{Int}, heights::Vector{Int}, degree::Int)
 
-Return the origamis of degree `deg` that realize `cyl_diagram` with the given lengths of the separatrices and heights
+Return the origamis of degree `degree` that realize `cyl_diagram` with the given lengths of the separatrices and heights
 of the cylinders, one for every choice of twists of the cylinders. The entry `lengths[k + 1]` is the length of the
 separatrix with label ``k``.
 
@@ -117,11 +117,11 @@ julia> origami_from_cylinder_coordinates(c, [1, 1, 1], [1], 3)
 ```
 """
 function origami_from_cylinder_coordinates(cyl_diagram::CylinderDiagram,
-  lengths::Vector{Int}, heights::Vector{Int}, deg::Int)
+  lengths::Vector{Int}, heights::Vector{Int}, degree::Int)
   # the total width of each cylinder is the sum of the lengths of the separatrices
   widths = [sum(lengths[i + 1] for i in bot) for bot in cyl_diagram.bot]
   areas = [heights[i] * widths[i] for i in 1:(cyl_diagram.cycles_count)]
-  S = symmetric_group(deg)
+  S = symmetric_group(degree)
 
   v = [0]
   for a in areas
