@@ -109,6 +109,15 @@ end
   @test_throws ArgumentError action_sl2(identity_matrix(ZZ, 3), o)
 end
 
+@testset "Elevator origamis" begin
+  # elevator origamis agree with GAP's construction and need steps of length at least 2
+  for (a, b, d) in [(2, 0, 3), (2, 1, 3), (3, 2, 2)]
+    @test are_equivalent(elevator_origami(a, b, d),
+                         from_GAP_origami(GAP.Globals.ElevatorOrigami(a, b, d)))
+  end
+  @test_throws ArgumentError elevator_origami(1, 1, 3)
+end
+
 @testset "Listing strata" begin
   include("stratum_lists.jl")
   actual_strat_list = origamis([1, 1, 1, 1], 8)

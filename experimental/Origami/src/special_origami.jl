@@ -89,7 +89,8 @@ end
     elevator_origami(length::Integer, height::Integer, steps::Integer)
 
 Return the elevator origami with `steps` steps, each consisting of a row of `length` squares and a column of
-`height` further squares, where the last step is glued to the first one, in normal form.
+`height` further squares, where the last step is glued to the first one, in normal form. The `length` must be at
+least ``2``, since otherwise the surface is not connected.
 
 # Examples
 ```jldoctest
@@ -98,6 +99,7 @@ Origami ((1,2)(3,5)(4,6),(1,3)(2,4)(5,6), 6)
 ```
 """
 function elevator_origami(length::Integer, height::Integer, steps::Integer)
+  @req length >= 2 "the steps must have length at least 2, otherwise the surface is not connected"
   # all cycles must live in the same symmetric group, otherwise multiplying
   # them fails with "the groups have different degrees"
   G = symmetric_group(steps * (length + height))
@@ -113,13 +115,12 @@ function elevator_origami(length::Integer, height::Integer, steps::Integer)
     v_start = step * length + (step - 1) * height
     sigma_v = sigma_v * cperm(G, v_start:(step * (length + height) + 1))
   end
-  if length > 1
-    last_connection = collect(
-      (steps * length + (steps - 1) * height):(steps * (length + height))
-    )
-    push!(last_connection, 1)
-    sigma_v = sigma_v * cperm(G, last_connection)
-  end
+  # connect the last square of the last step to the first square of the first step
+  last_connection = collect(
+    (steps * length + (steps - 1) * height):(steps * (length + height))
+  )
+  push!(last_connection, 1)
+  sigma_v = sigma_v * cperm(G, last_connection)
 
   return normal_form(origami(sigma_h, sigma_v))
 end
