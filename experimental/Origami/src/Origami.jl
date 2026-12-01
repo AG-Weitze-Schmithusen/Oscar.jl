@@ -299,8 +299,9 @@ end
 @doc raw"""
     translations(o::Origami)
 
-Computes all translations of the origami `o` as permutations of the squares of `o`. This is equivalent
-to the permutations ``t`` which satisfy ``h^t = h`` and ``v^t = v``.
+Return all translations of the origami `o` as permutations of the squares of `o`. These are the
+permutations ``t`` which satisfy ``t h t^{-1} = h`` and ``t v t^{-1} = v``.
+
 # Examples
 ```jldoctest
 julia> o = origami(cperm([1,2,3,4]), cperm([1,2],[3,4]))
@@ -498,8 +499,12 @@ end
 
 @doc raw"""
     are_equivalent(o1::Origami, o2::Origami)
-Checks whether two given origamis are equivalent, i.e. whether the permutations describing them are
-simultaneously conjugated.
+
+Return whether two given origamis are equivalent, i.e. whether they differ only by the numbering of
+their squares. In terms of permutations, this means that the permutations describing them are
+simultaneously conjugate: there is one permutation ``c`` with ``c h_1 c^{-1} = h_2`` and
+``c v_1 c^{-1} = v_2``, where ``(h_1, v_1)`` and ``(h_2, v_2)`` describe `o1` and `o2`.
+
 # Examples
 ```jldoctest
 julia> o1 = origami(cperm([1,2,3,4]), cperm([3,4]))
@@ -519,9 +524,10 @@ end
 @doc raw"""
     point_reflections(o::Origami)
 
-Computes all point reflections of the origami `o` as permutations of the squares of `o`. A point
-reflection is an affine homeomorphism with derivative ``-I``, where ``I`` is the identity matrix. This is
-equivalent to the permutations ``t`` which satisfy ``h^t = h^{-1}`` and ``v^t = v^{-1}``.
+Return all point reflections of the origami `o` as permutations of the squares of `o`. A point
+reflection is an affine homeomorphism with derivative ``-I``, where ``I`` is the identity matrix. These
+are the permutations ``t`` which satisfy ``t h t^{-1} = h^{-1}`` and ``t v t^{-1} = v^{-1}``.
+
 # Examples
 ```jldoctest
 julia> o = origami(cperm([1,2,3,4]), cperm([1,2],[3,4]))
