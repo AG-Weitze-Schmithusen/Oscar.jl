@@ -11,10 +11,10 @@ Return whether the permutation `sigma` defines a deck transformation of the orig
 julia> o = origami(cperm([1, 2, 3, 4, 5]), cperm())
 Origami ((1,2,3,4,5),(), 5)
 
-julia> in_deck_group(o, cperm(perm_group(o), [1, 2, 3, 4, 5]))
+julia> in_deck_group(o, cperm(ambient_symmetric_group(o), [1, 2, 3, 4, 5]))
 true
 
-julia> in_deck_group(o, cperm(perm_group(o), [1, 2]))
+julia> in_deck_group(o, cperm(ambient_symmetric_group(o), [1, 2]))
 false
 ```
 """
@@ -43,7 +43,7 @@ function deck_group(o::Origami)
   function candidate_for_deck(origami, j)
     h = horizontal_perm(origami)
     v = vertical_perm(origami)
-    sym = perm_group(origami)
+    sym = ambient_symmetric_group(origami)
     sheets_to_visit = collect(2:degree(origami))
     sigma = fill(-1, degree(origami))
     sigma[1] = j

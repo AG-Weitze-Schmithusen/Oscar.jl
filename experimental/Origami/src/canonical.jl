@@ -102,7 +102,7 @@ function normalform_conjugators(o::Origami)
   y = vertical_perm(o)
   n = degree(o)
   G = PermGroupElem[]
-  sym = perm_group(o)
+  sym = ambient_symmetric_group(o)
  
   for i in 1:n
     _, _, old_to_new = _candidate_for_root(i, Vector(x), Vector(y))

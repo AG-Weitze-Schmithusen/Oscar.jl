@@ -10,7 +10,7 @@ to a special family of origamis, the cyclic torus covers.
 In OSCAR, an origami is represented by the monodromy of the covering: lifting a horizontal and a vertical closed
 curve, which generate the fundamental group of $E^*$, permutes the $d$ squares of $X^*$. These are the
 permutations $h = \sigma_x$ and $v = \sigma_y$ from the introduction, and the group they generate is the
-monodromy group returned by `perm_group`. The function `origami` checks that this group acts transitively unless
+monodromy group, a subgroup of the symmetric group returned by `ambient_symmetric_group`. The function `origami` checks that this group acts transitively unless
 `check=false` is given, and `are_equivalent` decides whether two origamis describe isomorphic coverings.
 
 ```@docs
@@ -18,7 +18,7 @@ origami(h::PermGroupElem, v::PermGroupElem; check=true)
 horizontal_perm(o::Origami)
 vertical_perm(o::Origami)
 degree(o::Origami)
-perm_group(o::Origami)
+ambient_symmetric_group(o::Origami)
 are_equivalent(o1::Origami, o2::Origami)
 from_GAP_origami(o::GapObj)
 ```

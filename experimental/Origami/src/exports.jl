@@ -38,7 +38,7 @@ export normalform_conjugators
 export origami
 export origami_from_cylinder_coordinates
 export origamis
-export perm_group
+export ambient_symmetric_group
 export point_reflections
 export possible_lengths_and_heights
 export random_origami

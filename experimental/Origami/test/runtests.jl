@@ -6,7 +6,7 @@
   @test degree(o) == max(degree(h), degree(v))
   @test (@inferred degree(o)) == 3
 
-  G = perm_group(o)
+  G = ambient_symmetric_group(o)
 
   @test horizontal_perm(o) == G(h)
   @test vertical_perm(o) == G(v)
@@ -31,7 +31,7 @@
 
   @test issetequal(
     translations(o3),
-    [one(perm_group(o3)), cperm([1, 2, 3, 4, 5, 6]),
+    [one(ambient_symmetric_group(o3)), cperm([1, 2, 3, 4, 5, 6]),
       cperm([1, 3, 5], [2, 4, 6]), cperm([1, 4], [2, 5], [3, 6]),
       cperm([1, 5, 3], [2, 6, 4]),
       cperm([1, 6, 5, 4, 3, 2])],
@@ -42,11 +42,11 @@
   v4 = @perm (1, 4)(2, 6, 5, 3)
   o4 = origami(h4, v4)
   @test (@inferred translations(o4)) ==
-        [one(perm_group(o4)), cperm([1, 4], [2, 5], [3, 6])] ||
+        [one(ambient_symmetric_group(o4)), cperm([1, 4], [2, 5], [3, 6])] ||
     (@inferred translations(
     o4
   )) == [
-    cperm([1, 4], [2, 5], [3, 6]), one(perm_group(o4))
+    cperm([1, 4], [2, 5], [3, 6]), one(ambient_symmetric_group(o4))
   ]
   @test (@inferred is_hyperelliptic(o4)) == false
   @test (@inferred point_reflections(o4)) ==
