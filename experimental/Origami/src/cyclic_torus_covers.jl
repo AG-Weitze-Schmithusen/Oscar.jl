@@ -123,7 +123,7 @@ matrix with respect to ``L``.
 
 # Examples
 ```jldoctest
-julia> matrix(ZZ, action_of_t_on_homology_of_tn(2))
+julia> action_of_t_on_homology_of_tn(2)
 [1    1   0   0    0]
 [0    1   0   0    0]
 [0    0   1   0   -1]
@@ -146,7 +146,7 @@ with respect to ``L``.
 
 # Examples
 ```jldoctest
-julia> matrix(ZZ, action_of_s_on_homology_of_tn(2))
+julia> action_of_s_on_homology_of_tn(2)
 [ 0   -1   0   0   0]
 [ 1    0   0   0   0]
 [-1    0   1   0   0]
@@ -175,7 +175,7 @@ julia> M = [0 -1; 1 1] # = S * T
  0  -1
  1   1
 
-julia> matrix(ZZ, action_of_matrix_on_homology_of_tn(2, M))
+julia> action_of_matrix_on_homology_of_tn(2, M)
 [ 0   -1   0   0    0]
 [ 1    1   0   0    0]
 [-1   -1   1   0   -1]
