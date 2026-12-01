@@ -21,11 +21,15 @@ end
 @doc raw"""
     comb_origami(n::Int, x::Int, y::Int)
 
-Returns a cyclic torus cover of degree ``d = 2`` whose critical points are exactly the point ``P = (x,y)`` and the
-three copies of ``P`` that are obtained by rotating ``P`` around the center of the ``n``-torus. The coordinates are
-given in the range ``0, \dots, (n - 1)^2``, where the point ``(0,0)`` is located in the lower left corner.
-``P = (x,y)`` must not be a 2-torsion point, that is, it must not be ``(0,0)``, ``(n/2, n/2)``, ``(n/2,0)`` or
-``(0,n/2)``. The coordinates are considered modulo ``n``. See [HS07](@cite) for more details.
+Return the comb origami given by the point ``P = (x,y)`` of ``T_n``, see [HS07](@cite). It is a cyclic torus cover
+of degree ``2``, that is, a covering of ``T_n`` of degree ``2`` with cyclic deck group; as an origami it has degree
+``2 n^2``. Its critical points are exactly ``P`` and the three points obtained by rotating ``P`` around the center of
+``T_n`` by multiples of ``\pi / 2``.
+
+The points of ``T_n`` are the vertices of its squares. The coordinate ``x`` counts them from left to right and ``y``
+from bottom to top, starting with ``(0,0)`` in the lower left corner; both are taken modulo ``n``, so
+``x, y \in \{0, \dots, n - 1\}``. ``P`` must not be a 2-torsion point, that is, it must not be ``(0,0)``,
+``(n/2, n/2)``, ``(n/2,0)`` or ``(0,n/2)``.
 
 # Examples
 ```jldoctest
@@ -40,7 +44,8 @@ end
 @doc raw"""
     cyclic_torus_cover_origamiS(n::Int, d::Int, v::Vector{Int64})
 
-Returns: a cyclic torus cover origami whose monodromy vector with respect to the basis ``S`` is `v`.
+Return the cyclic torus cover of degree ``d`` over ``T_n`` whose monodromy vector with respect to the basis ``S``
+is `v`, a vector of length ``n^2 + 1``. The basis ``S`` is described in the introduction to the cyclic torus covers.
 
 # Examples
 ```jldoctest
@@ -53,9 +58,13 @@ function cyclic_torus_cover_origamiS(n::Int, d::Int, v::Vector{Int64})
 end
 
 @doc raw"""
-      cyclic_torus_cover_origamiL(n::Int, d::Int, v::Vector{Int64})
+    cyclic_torus_cover_origamiL(n::Int, d::Int, v::Vector{Int64})
 
-Returns: a cyclic torus cover origami whose monodromy vector with respect to the basis ``L`` is `v`.
+Return the cyclic torus cover of degree ``d`` over ``T_n`` whose monodromy vector with respect to the basis ``L``
+is `v`, a vector of length ``n^2 + 1``. The basis ``L`` is described in the introduction to the cyclic torus covers.
+
+This is the cyclic torus cover with monodromy vector ``v M^{-1}`` with respect to ``S``, where ``M`` is the matrix
+returned by [`base_change_l_to_s`](@ref); this is also how the GAP package Origami defines this function.
 
 # Examples
 ```jldoctest
@@ -68,11 +77,15 @@ function cyclic_torus_cover_origamiL(n::Int, d::Int, v::Vector{Int64})
 end
 
 @doc raw"""
-      base_change_l_to_s(n::Int)
+    base_change_l_to_s(n::Int)
 
-Returns a matrix ``M = D_{SL}`` corresponding to the change of basis from ``L`` to ``S`` on the homology of ``T_n``.
-The matrix has the following property: given any cyclic torus cover origami as a monodromy vector ``v`` with respect
-to the basis ``S``, you may obtain the corresponding monodromy vector with respect to basis ``L`` using ``v \cdot D_{SL}``.
+Return the matrix ``M = D_{SL}`` of the change of basis between the bases ``L`` and ``S`` of the homology of
+``T_n``: the ``j``-th column of ``M`` expresses the ``j``-th element of ``L`` as an integer linear combination of
+the elements of ``S``.
+
+Monodromy vectors consist of the values of the monodromy on the basis elements, so they are converted the other way
+round: if ``v`` is the monodromy vector of a cyclic torus cover with respect to ``S``, then ``v \cdot M`` is its
+monodromy vector with respect to ``L``.
 
 # Examples
 ```jldoctest

@@ -160,9 +160,23 @@ shadow_veech_group(o::Origami)
 
 Let $T_n$ be the torus built from $n \times n$ squares, punctured at the $n^2$ vertices of the squares. A cyclic
 torus cover of degree $d$ is an origami that arises as a cyclic covering of $T_n$ of degree $d$: we take $d$
-copies of $T_n$ and glue them along slits on the edges of the squares. Such a cover is determined by its
-monodromy vector, which assigns to each element of a basis of the first homology of $T_n$ an element of
-$\mathbb{Z} / d\mathbb{Z}$.
+copies of $T_n$ and glue them along slits on the edges of the squares. As an origami it has degree $n^2 d$. Such
+a cover is determined by its monodromy vector, which assigns to each element of a basis of the first homology of
+$T_n$ an element of $\mathbb{Z} / d\mathbb{Z}$. The homology of $T_n$ has rank $n^2 + 1$, so monodromy vectors
+have length $n^2 + 1$.
+
+The squares of $T_n$ are numbered $1, \dots, n^2$ row by row, from left to right and from bottom to top. Two bases of the homology of $T_n$ are used, both with base
+point in the middle of the lower left square:
+
+- The basis $L$ consists of the closed horizontal curve $a$ through the bottom row, running to the right, the
+  closed vertical curve $b$ through the left column, running upwards, and the loops around the punctures, numbered
+  from left to right and from bottom to top, except for the loop around the upper right corner, which is left out
+  since the sum of all puncture loops is zero.
+- The basis $S$ consists of curves that cross exactly one of $n^2 + 1$ slits between squares, chosen such that $T_n$
+  cut along them is simply connected: horizontal slits are crossed upwards, vertical slits to the right. The
+  slits are, in this order, the upper edges of the $n$ squares in the top row, the right edges of the $n$ squares
+  in the right column, and the upper edges of the remaining squares in the rows and columns $1, \dots, n - 1$,
+  row by row.
 
 ### Construction
 
@@ -181,9 +195,7 @@ base_change_l_to_s(n::Int)
 
 ### Actions on the homology of $T_n$
 
-The basis $L$ of the homology of $T_n$ consists of a horizontal closed curve $a$, a vertical closed curve $b$,
-and the loops around $n^2 - 1$ of the $n^2$ punctures; the loop around the last puncture is not needed, since
-the sum of all puncture loops is zero. Affine maps of $T_n$ that fix the lower left corner, as well as
+Affine maps of $T_n$ that fix the lower left corner, as well as
 translations of $T_n$, act on this homology. The functions in this section return these actions as integer
 matrices with respect to $L$, acting on monodromy vectors.
 
