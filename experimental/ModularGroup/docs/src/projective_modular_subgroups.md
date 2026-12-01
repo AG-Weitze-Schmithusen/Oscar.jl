@@ -17,6 +17,8 @@ j_right_perm(G::ProjectiveModularGroup)
 word_gens(G::ProjectiveModularGroup)
 projective_s_t_presentation
 is_word_element_of(w::FPGroupElem, G::ProjectiveModularGroup)
+right_coset_representatives(G::ProjectiveModularGroup)
+left_coset_representatives(G::ProjectiveModularGroup)
 coset_right_action_of(A::ZZMatrix, G::ProjectiveModularGroup)
 coset_left_action_of(A::ZZMatrix, G::ProjectiveModularGroup)
 defines_projective_coset_action

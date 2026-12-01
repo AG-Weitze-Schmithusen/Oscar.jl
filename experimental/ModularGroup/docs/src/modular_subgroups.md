@@ -18,8 +18,8 @@ word_gens(G::ModularGroup)
 s_t_decomposition
 s_t_presentation
 is_word_element_of(w::FPGroupElem, G::ModularGroup)
-right_coset_representatives
-left_coset_representatives
+right_coset_representatives(G::ModularGroup)
+left_coset_representatives(G::ModularGroup)
 coset_right_action_of(A::ZZMatrix, G::ModularGroup)
 coset_left_action_of(A::ZZMatrix, G::ModularGroup)
 defines_coset_action_s_t
