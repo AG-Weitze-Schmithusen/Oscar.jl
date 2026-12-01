@@ -1,5 +1,6 @@
 export coset_left_action_of
 export coset_right_action_of
+export cusps
 export defines_coset_action_s_t
 export defines_projective_coset_action
 export is_word_element_of

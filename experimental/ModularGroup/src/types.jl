@@ -42,3 +42,6 @@ end
 
 Base.deepcopy_internal(x::ModularGroupElem, dict::IdDict) =
   ModularGroupElem(x.parent, Base.deepcopy_internal(x.mat, dict))
+
+# a point of the projective line over QQ, with PosInf() for the point at infinity
+const _CuspType = Union{QQFieldElem, PosInf}

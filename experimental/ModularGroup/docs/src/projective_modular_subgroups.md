@@ -23,3 +23,9 @@ coset_right_action_of(A::ZZMatrix, G::ProjectiveModularGroup)
 coset_left_action_of(A::ZZMatrix, G::ProjectiveModularGroup)
 defines_projective_coset_action
 ```
+
+## Cusps
+
+```@docs
+cusps(G::ProjectiveModularGroup)
+```
