@@ -140,7 +140,7 @@ $p_*\colon H \to H_1(E, \mathbb{Z}) \cong \mathbb{Z}^2$, where
 $p_*\bigl(\sum_i a_i \sigma_i + \sum_i b_i \xi_i\bigr) = \bigl(\sum_i a_i, \sum_i b_i\bigr)$; these are the classes
 $c$ with $\int_c \omega = 0$. It has rank $2g - 2$, is the orthogonal complement of $H^T$ with respect to the
 intersection form, and is invariant under the affine group. The image of the Veech group acting on $H^{NT}$ is the
-shadow Veech group.
+Kontsevich–Zorich monodromy group, called the shadow Veech group in the GAP package Origami.
 
 Over $\mathbb{Q}$, the homology splits as $H \otimes \mathbb{Q} = (H^T \otimes \mathbb{Q}) \oplus
 (H^{NT} \otimes \mathbb{Q})$. Over $\mathbb{Z}$, $H^T \oplus H^{NT}$ is in general a proper subgroup of finite
@@ -153,7 +153,7 @@ homology(o::Origami)
 non_taut_part_of_homology(o::Origami, homology_basis::ZZMatrix)
 action_of_matrix_on_homology(o::Origami, a::Matrix)
 action_of_matrix_on_non_taut(o::Origami, a::Matrix)
-shadow_veech_group(o::Origami)
+kontsevich_zorich_monodromy_group(o::Origami)
 ```
 
 ## Cyclic torus covers
