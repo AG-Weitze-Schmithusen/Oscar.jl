@@ -1,9 +1,13 @@
-# Absolutely no guarantee for any meaningful distribution. Just ad-hoc for now.
 @doc raw"""
-    random_origami(d::Integer)
+    random_origami([rng::AbstractRNG,] d::Integer)
 
-Return a random origami of degree `d`, built from a random power of a random ``d``-cycle and a random permutation.
-It is meant for testing; the distribution is not uniform on the equivalence classes of origamis.
+Return a random origami of degree `d`.
+
+The origami is built square by square: starting with one square, each of the squares ``2, \dots, d`` is glued to a
+random free edge of the squares built so far. Afterwards, the remaining free right edges are glued to the remaining
+free left edges, and the remaining free top edges to the remaining free bottom edges, by random bijections. The
+result is always connected. It is meant for testing; the distribution is not uniform on the equivalence classes of
+origamis.
 
 # Examples
 ```jldoctest
@@ -11,14 +15,43 @@ julia> degree(random_origami(5))
 5
 ```
 """
-function random_origami(d::Integer)
+random_origami(d::Integer) = random_origami(Random.default_rng(), d)
+
+function random_origami(rng::AbstractRNG, d::Integer)
   @req d >= 1 "degree must be positive"
+  # the neighbours of each square, 0 if the edge is still free
+  right = zeros(Int, d)
+  top = zeros(Int, d)
+  left = zeros(Int, d)
+  bottom = zeros(Int, d)
+  neighbours = (right, top, left, bottom)
+  opposite = (left, bottom, right, top)
+
+  # glue the squares 2, ..., d one by one to a random free edge
+  for new in 2:d
+    free = [(i, dir) for i in 1:(new - 1) for dir in 1:4 if iszero(neighbours[dir][i])]
+    i, dir = rand(rng, free)
+    neighbours[dir][i] = new
+    opposite[dir][new] = i
+  end
+
+  _glue_randomly!(rng, right, left)
+  _glue_randomly!(rng, top, bottom)
+
   G = symmetric_group(d)
-  cyc = cperm(G, randperm(d)) # random d-cycle; this ensures transitivity
-  other = G(randperm(d)) # arbitrary random permutation
-  # swap the h and v permutation with 50% probability
-  iszero(rand(0:1)) && return origami(cyc, other; check=false)
-  return origami(other, cyc; check=false)
+  return origami(perm(G, right), perm(G, top))
+end
+
+# Complete the partial permutation `succ` with inverse `pred`: each square without a successor gets a random square
+# without a predecessor as successor. Since the gluings form a tree, there are no cycles yet and every such choice
+# yields a permutation.
+function _glue_randomly!(rng::AbstractRNG, succ::Vector{Int}, pred::Vector{Int})
+  ends = findall(iszero, succ)
+  starts = shuffle(rng, findall(iszero, pred))
+  for (i, j) in zip(ends, starts)
+    succ[i] = j
+    pred[j] = i
+  end
 end
 
 @doc raw"""

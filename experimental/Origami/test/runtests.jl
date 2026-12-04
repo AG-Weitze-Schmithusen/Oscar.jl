@@ -109,6 +109,17 @@ end
   @test_throws ArgumentError action_sl2(identity_matrix(ZZ, 3), o)
 end
 
+@testset "Random origamis" begin
+  # random origamis are connected and have the requested degree
+  rng = Oscar.get_seeded_rng()
+  for d in 1:8, _ in 1:20
+    o = random_origami(rng, d)
+    @test degree(o) == d
+    @test is_transitive(permutation_group(d, [horizontal_perm(o), vertical_perm(o)]))
+  end
+  @test_throws ArgumentError random_origami(0)
+end
+
 @testset "Elevator origamis" begin
   # elevator origamis agree with GAP's construction and need steps of length at least 2
   for (a, b, d) in [(2, 0, 3), (2, 1, 3), (3, 2, 2)]
