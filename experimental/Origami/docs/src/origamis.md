@@ -100,7 +100,7 @@ equivalent origamis if and only if an automorphism of $G$ maps one pair of gener
 
 ```@docs
 normal_stored_origami(h::PermGroupElem, v::PermGroupElem, g::GAPGroup)
-as_permutation_representation(o::Normal_stored_origami)
+as_permutation_representation(o::NormalStoredOrigami)
 all_normal_origamis_by_degree(n::Int)
 all_normal_origamis_from_group(g::GAPGroup)
 ```
@@ -203,7 +203,7 @@ matrices with respect to $L$, acting on monodromy vectors.
 translation_group_on_homology_of_tn(n::Int)
 action_of_t_on_homology_of_tn(n::Int)
 action_of_s_on_homology_of_tn(n::Int)
-action_of_matrix_on_homology_of_tn(n::Int, A::Matrix)
+action_of_matrix_on_homology_of_tn(n::Int, A::ZZMatrix)
 ```
 
 ### Actions on the extended homology of $T_n$
@@ -216,5 +216,5 @@ these matrices correspond to products in ${\rm SL}_2(\mathbb{Z})$, but the matri
 ```@docs
 action_of_s_on_extended_homology_of_tn(n::Int)
 action_of_t_on_extended_homology_of_tn(n::Int)
-action_of_matrix_on_extended_homology_of_tn(n::Int, A::Matrix)
+action_of_matrix_on_extended_homology_of_tn(n::Int, A::ZZMatrix)
 ```

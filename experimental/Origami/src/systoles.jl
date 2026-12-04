@@ -17,9 +17,9 @@ function systolic_ratio(ori::Origami)
   return Float64(GAP.Globals.SystolicRatio(GapObj(ori)).systolic_ratio)
 end
 
-function systolic_ratio_bigger_one_over_pi_in_h11(deg::Int)
+function systolic_ratio_bigger_one_over_pi_in_h11(max_degree::Int)
   oris = Origami[]
-  for d in 1:deg
+  for d in 1:max_degree
     oris_deg = origamis([1, 1], d)
     append!(oris, oris_deg)
   end

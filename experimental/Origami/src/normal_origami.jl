@@ -13,17 +13,17 @@ julia> o = normal_stored_origami(cperm(G, [2,4,3]), cperm(G, [1,3], [2,4]), G);
 ```
 """
 function normal_stored_origami(h::PermGroupElem, v::PermGroupElem, g::Oscar.GAPGroup)
-  return Normal_stored_origami(
+  return NormalStoredOrigami(
     GAP.Globals.NormalStoredOrigami(GapObj(h), GapObj(v), GapObj(g)), h, v, g
   )
 end
 @doc raw"""
-    as_permutation_representation(o::Normal_stored_origami)
+    as_permutation_representation(o::NormalStoredOrigami)
 
 Return the normal origami `o` as an origami given by its horizontal and vertical permutation. The result is a GAP
 origami object.
 """
-function as_permutation_representation(o::Normal_stored_origami)
+function as_permutation_representation(o::NormalStoredOrigami)
   return GAP.Globals.AsPermutationRepresentation(GapObj(o))
 end
 

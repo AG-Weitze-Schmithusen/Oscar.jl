@@ -311,7 +311,7 @@ end
 
 # so far only genus 2 & 3 supported
 # other strata may still be explored manually by using the read_cylinder_diagrams function
-# genus 3 still contains errors and is thus not available right now, but will hopefully be fixed soon.
+# genus 3 is still missing H(3, 1); otherwise it works now.
 @doc raw"""
     origamis(stratum::Vector{Int}, degree::Int)
 

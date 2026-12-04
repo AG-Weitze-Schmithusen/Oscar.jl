@@ -113,7 +113,7 @@ end
   # elevator origamis agree with GAP's construction and need steps of length at least 2
   for (a, b, d) in [(2, 0, 3), (2, 1, 3), (3, 2, 2)]
     @test are_equivalent(elevator_origami(a, b, d),
-                         from_GAP_origami(GAP.Globals.ElevatorOrigami(a, b, d)))
+                         Oscar.from_GAP_origami(GAP.Globals.ElevatorOrigami(a, b, d)))
   end
   @test_throws ArgumentError elevator_origami(1, 1, 3)
 end
@@ -212,8 +212,8 @@ end
     r = matrix(ZZ, n^2 + 2, 1, [0; 0; fill(1, n^2)])
     @test iszero(S * r)
     @test iszero(T * r)
-    @test action_of_matrix_on_extended_homology_of_tn(n, [0 -1; 1 0]) == S
-    @test action_of_matrix_on_extended_homology_of_tn(n, [1 1; 0 1]) == T
-    @test action_of_matrix_on_extended_homology_of_tn(n, [0 -1; 1 1]) == S * T
+    @test action_of_matrix_on_extended_homology_of_tn(n, matrix(ZZ, [0 -1; 1 0])) == S
+    @test action_of_matrix_on_extended_homology_of_tn(n, matrix(ZZ, [1 1; 0 1])) == T
+    @test action_of_matrix_on_extended_homology_of_tn(n, matrix(ZZ, [0 -1; 1 1])) == S * T
   end
 end

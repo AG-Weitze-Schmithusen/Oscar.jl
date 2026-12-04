@@ -30,7 +30,7 @@ Origami ((1,2),(2,3), 3)
 ```
 """
 function origami(h::PermGroupElem, v::PermGroupElem; check=true)
-  d = max(largest_moved_point(h), largest_moved_point(v))
+  d = max(largest_moved_point(h), largest_moved_point(v), 1)
   G = symmetric_group(d)
   if check
     obj = GAP.Globals.Origami(GapObj(h), GapObj(v))
@@ -51,7 +51,7 @@ Convert an origami object of the GAP package Origami into an OSCAR `Origami`.
 julia> o = x_origami(2)
 Origami ((1,2,3,4),(1,2)(3,4), 4)
 
-julia> from_GAP_origami(GapObj(o))
+julia> Oscar.from_GAP_origami(GapObj(o))
 Origami ((1,2,3,4),(1,2)(3,4), 4)
 ```
 """
@@ -64,7 +64,6 @@ function from_GAP_origami(o::GapObj)
 end
 
 function Base.:(==)(a::Origami, b::Origami)
-  # TODO rewrite this? for now use Gap equality
   # the degree must be compared as well, so that `==` stays consistent with `hash`
   return (a.h == b.h) && (a.v == b.v) && (a.d == b.d)
 end
@@ -241,11 +240,10 @@ function veech_group(o::Origami)
     P = orbit[i]
 
     for (j, Q0) in enumerate((action_s(P), action_t(P)))
-      Q = normal_form(Q0)
-      key = canonical_origami_key(Q)
+      key = canonical_origami_key(Q0)
       k = get!(index_of, key, length(orbit) + 1)
       if k > length(orbit)
-        push!(orbit, Q)
+        push!(orbit, origami(perm(key.h), perm(key.v); check=false))
         push!(queue, k)
       end
       imgs = j == 1 ? s_imgs : t_imgs
@@ -318,12 +316,8 @@ function translations(o::Origami)
   h = horizontal_perm(o)
   v = vertical_perm(o)
 
-  function act_on_tuples_by_conj(tup::Vector{PermGroupElem}, g::PermGroupElem)
-    return [tup[1]^g, tup[2]^g]
-  end
-
-  S = stabilizer(ambient_symmetric_group(o), [h, v], act_on_tuples_by_conj)[1]
-  return elements(S)
+  M = sub(ambient_symmetric_group(o), [h, v])[1]
+  return elements(centralizer(ambient_symmetric_group(o), M)[1])
 end
 
 @doc raw"""
