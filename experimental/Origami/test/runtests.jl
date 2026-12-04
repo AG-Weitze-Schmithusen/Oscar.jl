@@ -109,6 +109,17 @@ end
   @test_throws ArgumentError action_sl2(identity_matrix(ZZ, 3), o)
 end
 
+@testset "Random origamis" begin
+  # random origamis are connected and have the requested degree
+  rng = Oscar.get_seeded_rng()
+  for d in 1:8, _ in 1:20
+    o = random_origami(rng, d)
+    @test degree(o) == d
+    @test is_transitive(permutation_group(d, [horizontal_perm(o), vertical_perm(o)]))
+  end
+  @test_throws ArgumentError random_origami(0)
+end
+
 @testset "Listing strata" begin
   include("stratum_lists.jl")
   actual_strat_list = origamis([1, 1, 1, 1], 8)
