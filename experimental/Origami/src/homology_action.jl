@@ -122,11 +122,12 @@ function action_of_matrix_on_non_taut(o::Origami, a::Matrix)
 end
 
 @doc raw"""
-    shadow_veech_group(o::Origami)
+    kontsevich_zorich_monodromy_group(o::Origami)
 
-Return the shadow Veech group of the origami `o`, that is, the image of the action of the Veech group of `o` on the
-non-tautological part of the homology of `o`. It is a matrix group contained in ``{\rm Sp}_{2g-2}(\mathbb{Z})``. The
-bases are the ones returned by [`homology`](@ref) and [`non_taut_part_of_homology`](@ref).
+Return the Kontsevich–Zorich monodromy group of the origami `o`, that is, the image of the action of the Veech group
+of `o` on the non-tautological part of the homology of `o`. It is a matrix group contained in
+``{\rm Sp}_{2g-2}(\mathbb{Z})``. The bases are the ones returned by [`homology`](@ref) and
+[`non_taut_part_of_homology`](@ref). In the GAP package Origami, this group is called the shadow Veech group.
 
 It is assumed that `o` has no nontrivial translations.
 
@@ -135,12 +136,12 @@ It is assumed that `o` has no nontrivial translations.
 julia> o = origami(cperm([1,2,3,4,5],[6,7]), cperm([1,6,8],[2,7]))
 Origami ((1,2,3,4,5)(6,7),(1,6,8)(2,7), 8)
 
-julia> Oscar.shadow_veech_group(o)
+julia> Oscar.kontsevich_zorich_monodromy_group(o)
 Matrix group of degree 4
   over integer ring
 ```
 """
-function shadow_veech_group(o::Origami)
+function kontsevich_zorich_monodromy_group(o::Origami)
   shadowVeech = GAP.Globals.ShadowVeechGroup(GapObj(o))::GapObj
   generators = GAP.Globals.GeneratorsOfGroup(shadowVeech)::GapObj
   julia_matrices = [matrix(ZZ, gen) for gen in generators]
