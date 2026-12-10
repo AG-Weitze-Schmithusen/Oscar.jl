@@ -1,5 +1,8 @@
+export are_equivalent_cusps
 export coset_left_action_of
+export coset_representative_of_cusp
 export coset_right_action_of
+export cusp_width
 export cusps
 export defines_coset_action_s_t
 export defines_projective_coset_action

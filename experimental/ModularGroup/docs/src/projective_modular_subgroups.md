@@ -28,4 +28,7 @@ defines_projective_coset_action
 
 ```@docs
 cusps(G::ProjectiveModularGroup)
+cusp_width(c::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, G::ProjectiveModularGroup)
+are_equivalent_cusps(c1::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, c2::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, G::ProjectiveModularGroup)
+coset_representative_of_cusp(c::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, G::ProjectiveModularGroup)
 ```
