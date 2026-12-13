@@ -24,3 +24,12 @@ coset_right_action_of(A::ZZMatrix, G::ModularGroup)
 coset_left_action_of(A::ZZMatrix, G::ModularGroup)
 defines_coset_action_s_t
 ```
+
+## Cusps
+
+```@docs
+cusps(G::ModularGroup)
+cusp_width(c::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, G::ModularGroup)
+are_equivalent_cusps(c1::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, c2::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, G::ModularGroup)
+coset_representative_of_cusp(c::Union{QQFieldElem, PosInf, IntegerUnion, Rational}, G::ModularGroup)
+```

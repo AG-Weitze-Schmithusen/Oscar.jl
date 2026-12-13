@@ -30,7 +30,7 @@ increasing least original coset number, so coset `1` remains the identity coset.
 If ``-I \in G``, the coset actions and index are unchanged; otherwise the
 index is halved.
 """
-function projectivization(G::ModularGroup)
+@attr ProjectiveModularGroup function projectivization(G::ModularGroup)
   s = s_right_perm(G)
   t = t_right_perm(G)
   z = s^2
