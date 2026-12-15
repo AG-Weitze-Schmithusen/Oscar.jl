@@ -11,6 +11,7 @@ export j_right_perm
 export left_coset_representatives
 export modular_subgroup_via_left_action
 export modular_subgroup_via_right_action
+export normal_core
 export projective_modular_subgroup_via_left_action
 export projective_modular_subgroup_via_right_action
 export projective_s_t_presentation

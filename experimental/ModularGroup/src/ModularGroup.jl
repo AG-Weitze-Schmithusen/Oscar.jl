@@ -1024,6 +1024,37 @@ function is_word_element_of(w::FPGroupElem, G::ProjectiveModularGroup)
   return _image_of_pt(w, G, 1) == 1
 end
 
+@doc raw"""
+    is_word_element_of(w::AbstractString, G::ProjectiveModularGroup)
+
+Return whether `w` represents an element of `G` in the generators `S` and `T`.
+
+The string is parsed with GAP's `ParseRelators`: products may use `*` or
+juxtaposition, parentheses and integer powers are allowed, and `s` and `t`
+denote the inverses of `S` and `T`. As in GAP's `IsWordElementOf`, only the
+first parsed word is tested if the string specifies a list.
+
+# Examples
+```jldoctest
+julia> G = projective_modular_subgroup_via_right_action(cperm([1, 2]), cperm([2, 3]))
+projective modular subgroup of index 3
+
+julia> is_word_element_of("S^2 * T", G)
+true
+
+julia> is_word_element_of("ST", G)
+false
+```
+"""
+function is_word_element_of(w::AbstractString, G::ProjectiveModularGroup)
+  P = projective_s_t_presentation()
+  F = free_group(P)
+  words = GAP.Globals.ParseRelators(GapObj(gens(F); recursive = true), GapObj(String(w)))
+  @req length(words) > 0 "Expected a word in S and T"
+  v = group_element(F, words[1]::GapObj)
+  return is_word_element_of(map_word(v, gens(P)), G)
+end
+
 function Base.issubset(H::ModularGroup, G::ModularGroup)
   nH = index(H)
   nG = index(G)
@@ -1198,3 +1229,74 @@ is_finite(::ProjectiveModularGroup) = false
 is_cyclic(::ProjectiveModularGroup) = false
 is_trivial(::ProjectiveModularGroup) = false
 is_finitely_generated(::ProjectiveModularGroup) = true
+
+# Wrappers around the GAP package ModularGroup. GAP standardizes the coset
+# labels of the subgroups it constructs, so the permutations of a result may
+# be relabelled; equality of subgroups does not depend on the labels.
+function _gap_projective_modular_subgroup(G::ProjectiveModularGroup)
+  @req GAP.Packages.load("ModularGroup") "Could not load the GAP package ModularGroup"
+  return GAP.Globals.ProjectiveModularSubgroup(GapObj(s_right_perm(G)), GapObj(t_right_perm(G)))
+end
+
+function _projective_modular_subgroup_from_gap(H::GapObj)
+  n = GAP.Globals.Index(H)::Int
+  Sym = symmetric_group(n)
+  s = perm(Sym, Vector{Int}(GAP.Globals.ListPerm(GAP.Globals.SAction(H), n)))
+  t = perm(Sym, Vector{Int}(GAP.Globals.ListPerm(GAP.Globals.TAction(H), n)))
+  return projective_modular_subgroup(s, t; check = false)
+end
+
+@doc raw"""
+    conjugate_group(G::ProjectiveModularGroup, A::ZZMatrix)
+
+Return ``A^{-1}GA`` as a projective modular subgroup, where conjugation uses
+the image of `A` in ``\mathrm{PSL}_2(\mathbb{Z})``. The matrix must belong to
+``\mathrm{SL}_2(\mathbb{Z})``; otherwise an `ArgumentError` is thrown.
+
+This calls `ConjugateGroup` from the GAP package `ModularGroup`.
+
+# Examples
+```jldoctest
+julia> G = projective_modular_subgroup_via_right_action(cperm([1, 2]), cperm([2, 3]))
+projective modular subgroup of index 3
+
+julia> H = conjugate_group(G, matrix(ZZ, [0 -1; 1 0]));
+
+julia> matrix(ZZ, [1 1; 0 1]) in H
+false
+
+julia> matrix(ZZ, [1 0; 1 1]) in H
+true
+```
+"""
+function conjugate_group(G::ProjectiveModularGroup, A::ZZMatrix)
+  @req size(A) == (2, 2) && isone(det(A)) "Matrix needs to be in SL(2, Z)"
+  # GAP's ConjugateGroup(G, A) returns A*G*A^-1, although its manual states
+  # A^-1*G*A; passing inv(A) yields the documented A^-1*G*A.
+  H = GAP.Globals.ConjugateGroup(_gap_projective_modular_subgroup(G), GapObj(inv(A)))
+  return _projective_modular_subgroup_from_gap(H)
+end
+
+@doc raw"""
+    normal_core(G::ProjectiveModularGroup)
+
+Return the normal core of `G` in ``\mathrm{PSL}_2(\mathbb{Z})``, that is,
+the largest subgroup of `G` that is normal in ``\mathrm{PSL}_2(\mathbb{Z})``.
+
+This calls `NormalCore` from the GAP package `ModularGroup`.
+
+# Examples
+```jldoctest
+julia> G = projective_modular_subgroup_via_right_action(cperm([1, 2]), cperm([2, 3]))
+projective modular subgroup of index 3
+
+julia> N = normal_core(G)
+projective modular subgroup of index 6
+
+julia> issubset(N, G)
+true
+```
+"""
+@attr ProjectiveModularGroup function normal_core(G::ProjectiveModularGroup)
+  return _projective_modular_subgroup_from_gap(GAP.Globals.NormalCore(_gap_projective_modular_subgroup(G)))
+end

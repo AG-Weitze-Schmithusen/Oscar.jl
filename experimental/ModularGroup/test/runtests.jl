@@ -428,3 +428,41 @@ end
   @test are_equivalent_cusps(-1, 1//2, G)
   @test Oscar._matrix_of_word(coset_representative_of_cusp(4, G)) == matrix(ZZ, [1 -1; 1 0])
 end
+
+# String membership and the GAP wrappers conjugate_group and normal_core for projective subgroups.
+@testset "Projective string membership, conjugation and normal core" begin
+  matrix_S = matrix(ZZ, [0 -1; 1 0])
+  matrix_T = matrix(ZZ, [1 1; 0 1])
+
+  # Gamma_0(2): a matrix belongs to G exactly when its lower-left entry is even.
+  G = projective_modular_subgroup_via_right_action(cperm([1, 2]), cperm([2, 3]))
+  for (text, expected) in [("S^2 * T", true), ("T", true), ("S", false), ("ST", false),
+                           ("SST", true), ("s^-2*T", true), ("(S*T)^-3", true),
+                           ("S*T^2*S^-1", true), ("S*T*S^-1", false),
+                           ("T,S", true), ("S,T", false)]
+    @test is_word_element_of(text, G) == expected
+  end
+  @test_throws ArgumentError is_word_element_of("", G)
+
+  # Gamma_0(3): B lies in A^-1*K*A exactly when the lower-left entry of A*B*A^-1 is divisible by 3.
+  K = projective_modular_subgroup_via_right_action(cperm([1, 2], [3, 4]), cperm([2, 3, 4]))
+  A = matrix(ZZ, [0 -1; 1 1])
+  H = conjugate_group(K, A)
+  @test H isa Oscar.ProjectiveModularGroup
+  @test index(H) == 4
+  for M in (identity_matrix(ZZ, 2), matrix_S, matrix_T, matrix(ZZ, [2 1; -1 0]),
+            matrix(ZZ, [1 0; 1 1]), matrix(ZZ, [1 0; 3 1]))
+    @test (M in H) == iszero(mod((A*M*inv(A))[2, 1], 3))
+  end
+  @test conjugate_group(K, identity_matrix(ZZ, 2)) == K
+  @test conjugate_group(K, -A) == H
+  @test conjugate_group(H, inv(A)) == K
+  @test_throws ArgumentError conjugate_group(K, matrix(ZZ, [2 0; 0 1]))
+
+  N = normal_core(G)
+  @test index(N) == 6
+  @test issubset(N, G)
+  @test conjugate_group(N, matrix_S) == N
+  @test conjugate_group(N, matrix_T) == N
+  @test normal_core(N) == N
+end
