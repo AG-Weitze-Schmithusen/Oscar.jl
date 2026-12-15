@@ -23,6 +23,34 @@
   SL2Z = @inferred s_t_presentation()
   @test s_t_presentation() === SL2Z
   @test parent(s_t_decomposition(matrix(ZZ, [2 1; 1 1]))) === SL2Z
+
+  # the projection onto the cached PSL2Z presentation keeps words letter by letter;
+  # words are compared by syllables since == would need the word problem
+  pr = @inferred sl2z_to_psl2z()
+  @test sl2z_to_psl2z() === pr
+  @test domain(pr) === SL2Z
+  @test codomain(pr) === Oscar._PSL2Z_fp()
+  w = s_t_decomposition(matrix(ZZ, [5 2; 2 1]))
+  @test parent(pr(w)) === Oscar._PSL2Z_fp()
+  @test syllables(pr(w)) == syllables(w)
+
+  # words in the PSL2Z presentation are accepted exactly when -I acts trivially
+  S, T = gens(Oscar._SL2Z_fp())
+  Sp, Tp = gens(Oscar._PSL2Z_fp())
+  H = modular_subgroup_via_right_action(cperm([2,3]), cperm([1,2]))   # contains -I
+  Hp = projective_modular_subgroup_via_right_action(cperm([2,3]), cperm([1,2]))
+  @test is_word_element_of(Tp^2, Hp)
+  @test !is_word_element_of(Tp, Hp)
+  @test is_word_element_of(Sp, Hp)
+  @test is_word_element_of(pr(w), Hp) == is_word_element_of(w, H)
+  @test is_word_element_of(T^2, H)
+  @test !is_word_element_of(T, H)
+  @test is_word_element_of(S, H)
+  G12 = modular_subgroup_via_right_action(cperm([1,2,5,3], [4,8,10,9], [6,11,7,12]),
+                                          cperm([1,4], [2,6], [3,7], [5,10], [8,12,9,11]))   # -I not in it
+  @test_throws ArgumentError is_word_element_of(Tp^2, G12)
+  @test_throws ArgumentError is_word_element_of(gen(free_group(2), 1), H)
+
   S, T = gens(SL2Z)
   actual_gens = @inferred word_gens(G)
   expected_gens = [
@@ -265,4 +293,176 @@ end
       @test is_finitely_generated(G)
     end
   end
+end
+
+# Cusps of subgroups of SL(2,Z) and PSL(2,Z): representatives, widths, equivalence and
+# coset representatives, compared with the results of the GAP package ModularGroup.
+@testset "Cusps" begin
+  # contains -I, so that the projectivization is given by the same permutations
+  @testset "Index $n" for (n, s, t, finite_cusps, widths) in [
+    (
+      10,
+      cperm([1, 2], [3, 4], [5, 6], [7, 8], [9, 10]),
+      cperm([1, 4], [2, 5, 9, 10, 8], [3, 7, 6]),
+      QQ.([0, 1]),
+      [2, 5, 3],
+    ),
+    (
+      24,
+      cperm(
+        [1, 2], [3, 6], [4, 8], [5, 9], [7, 11], [10, 13], [12, 15], [14, 17], [16, 19],
+        [18, 21], [20, 23], [22, 24],
+      ),
+      cperm(
+        [1, 3, 7, 4], [2, 5], [6, 9, 8, 12, 14, 10], [11, 13, 16, 20, 18, 15],
+        [17, 21, 22, 19], [23, 24],
+      ),
+      QQ.([0, 1, 2, 3//2, 5//3]),
+      [4, 2, 6, 6, 4, 2],
+    ),
+    (
+      144,
+      cperm(
+        [1, 2], [3, 7], [4, 9], [5, 11], [6, 13], [8, 16], [10, 19], [12, 21], [14, 24],
+        [15, 26], [17, 28], [18, 29], [20, 32], [22, 35], [23, 36], [25, 38], [27, 40],
+        [30, 44], [31, 42], [33, 48], [34, 50], [37, 54], [39, 53], [41, 58], [43, 60],
+        [45, 61], [46, 63], [47, 65], [49, 68], [51, 71], [52, 56], [55, 75], [57, 78],
+        [59, 81], [62, 83], [64, 85], [66, 86], [67, 87], [69, 89], [70, 90], [72, 93],
+        [73, 80], [74, 96], [76, 99], [77, 101], [79, 103], [82, 106], [84, 108],
+        [88, 111], [91, 115], [92, 110], [94, 119], [95, 121], [97, 124], [98, 125],
+        [100, 127], [102, 128], [104, 130], [105, 117], [107, 113], [109, 134],
+        [112, 131], [114, 135], [116, 137], [118, 138], [120, 129], [122, 139],
+        [123, 140], [126, 142], [132, 141], [133, 143], [136, 144],
+      ),
+      cperm(
+        [1, 3, 8, 17, 10, 4], [2, 5, 12, 22, 25, 14, 6], [7, 13, 23, 15],
+        [9, 18, 30, 45, 62, 69, 49, 33, 20, 11], [16, 26, 39, 41, 27],
+        [19, 31, 46, 64, 61, 43, 29], [21, 32, 47, 66, 51, 34],
+        [24, 37, 55, 76, 100, 115, 135, 122, 95, 73, 53, 36],
+        [28, 40, 57, 79, 104, 109, 84, 63, 81, 82, 59, 42],
+        [35, 50, 70, 91, 116, 130, 120, 94, 72, 52], [38, 56, 77, 97, 74, 54], [44, 60],
+        [48, 67, 65], [58, 80, 105, 131, 140, 124, 138, 119, 102, 78],
+        [68, 88, 112, 110, 86, 87], [71, 92, 117, 121, 136, 114, 90],
+        [75, 96, 123, 111, 89, 113, 98], [83, 85, 108, 133, 132, 107], [93, 118, 101],
+        [99, 125, 141, 126], [103, 128, 129], [127, 142, 143, 134, 137], [139, 144],
+      ),
+      QQ.([
+        0, 1, -1, 2, -2, -1//2, 1//2, 3, -1//3, 1//3, -3//2, -2//3, 5//2, -3//4, -2//5,
+        2//5, -5//4, -2//7, 3//7, 8//3, 10//3, 4//9, 5//9
+      ]),
+      [6, 7, 4, 10, 5, 7, 6, 12, 12, 10, 6, 2, 3, 10, 6, 7, 7, 6, 3, 4, 3, 1, 5, 2],
+    ),
+  ]
+    P = projective_modular_subgroup_via_right_action(s, t)
+    @test index(P) == n
+    @test (@inferred cusps(P)) == [PosInf(); finite_cusps]
+    G = modular_subgroup_via_right_action(s, t)
+    @test cusps(Oscar.projectivization(G)) == [PosInf(); finite_cusps]
+    @test [@inferred(cusp_width(c, P)) for c in cusps(P)] == widths
+    @test sum(widths) == n
+    cs = cusps(P)
+    @test [are_equivalent_cusps(c, d, P) for c in cs, d in cs] == [c == d for c in cs, d in cs]
+    gens = [Oscar._matrix_of_word(w) for w in word_gens(P)]
+    @test all(are_equivalent_cusps(c, Oscar.moebius_transformation(A, c), P) for c in cs, A in gens)
+    cusp_of(c) = Oscar.moebius_transformation(
+      Oscar._matrix_of_word(coset_representative_of_cusp(c, P)), PosInf()
+    )
+    @test all(cusp_of(c) == c for c in cs)
+    @test all(cusp_of(Oscar.moebius_transformation(A, c)) == c for c in cs, A in gens)
+    @test (@inferred cusps(G)) == cs
+    @test [cusp_width(c, G) for c in cs] == widths
+    @test [are_equivalent_cusps(c, d, G) for c in cs, d in cs] == [c == d for c in cs, d in cs]
+    sl_cusp_of(c) = Oscar.moebius_transformation(
+      Oscar._matrix_of_word(coset_representative_of_cusp(c, G)), PosInf()
+    )
+    @test all(are_equivalent_cusps(sl_cusp_of(c), c, G) for c in cs)
+  end
+
+  # the subgroup of SL(2,Z) generated by T^2 and [1 0; 2 1], which does not contain -I
+  G = modular_subgroup_via_right_action(
+    cperm([1, 2, 5, 3], [4, 8, 10, 9], [6, 11, 7, 12]),
+    cperm([1, 4], [2, 6], [3, 7], [5, 10], [8, 12, 9, 11]),
+  )
+  @test matrix(ZZ, [1 2; 0 1]) in G
+  @test matrix(ZZ, [1 0; 2 1]) in G
+  @test !(matrix(ZZ, [-1 0; 0 -1]) in G)
+  P = Oscar.projectivization(G)
+  @test index(P) == 6
+  @test cusps(P) == [PosInf(); QQ.([0, 1])]
+  @test [cusp_width(c, P) for c in cusps(P)] == [2, 2, 2]
+  # 2 = T^2(0) and 1//2 = [1 0; 2 1](infinity), given as Julia numbers
+  @test cusp_width(2, P) == 2
+  @test cusp_width(1//2, P) == 2
+  @test are_equivalent_cusps(2, 0, P)
+  @test are_equivalent_cusps(PosInf(), 1//2, P)
+  @test !are_equivalent_cusps(2, PosInf(), P)
+  @test cusps(G) == cusps(P)
+  @test [cusp_width(c, G) for c in cusps(G)] == [2, 2, 2]
+  @test are_equivalent_cusps(2, 0, G)
+  @test !are_equivalent_cusps(2, PosInf(), G)
+  for c in [PosInf(), QQ(0), QQ(1), QQ(2), QQ(1//2)]
+    A = Oscar._matrix_of_word(coset_representative_of_cusp(c, G))
+    @test are_equivalent_cusps(Oscar.moebius_transformation(A, PosInf()), c, G)
+  end
+
+  # example from the documentation of the GAP package
+  P = projective_modular_subgroup_via_right_action(
+    cperm([1, 2], [3, 7], [4, 8], [5, 9], [6, 10], [11, 12]),
+    cperm([1, 3, 4], [2, 5, 6], [7, 10, 11], [8, 12, 9]),
+  )
+  @test !are_equivalent_cusps(PosInf(), 1, P)
+  @test are_equivalent_cusps(-1, 1//2, P)
+  @test are_equivalent_cusps(PosInf(), PosInf(), P)
+  M = Oscar._matrix_of_word(coset_representative_of_cusp(4, P))
+  @test M == matrix(ZZ, [1 -1; 1 0]) || M == matrix(ZZ, [-1 1; -1 0])
+  @test isone(Oscar._matrix_of_word(coset_representative_of_cusp(PosInf(), P)))
+
+  # example from the documentation of the GAP package, for SL(2,Z)
+  G = modular_subgroup_via_right_action(
+    cperm([1, 2, 6, 3], [4, 11, 15, 12], [5, 13, 16, 14], [7, 17, 9, 18], [8, 19, 10, 20], [21, 24, 22, 23]),
+    cperm([1, 4, 5], [2, 7, 8], [3, 9, 10], [6, 15, 16], [11, 20, 21], [12, 19, 22], [13, 23, 17], [14, 24, 18]),
+  )
+  @test cusps(G) == [PosInf(); QQ.([0, 1, -1])]
+  @test cusp_width(-1, G) == cusp_width(PosInf(), G) == 3
+  @test !are_equivalent_cusps(PosInf(), 1, G)
+  @test are_equivalent_cusps(-1, 1//2, G)
+  @test Oscar._matrix_of_word(coset_representative_of_cusp(4, G)) == matrix(ZZ, [1 -1; 1 0])
+end
+
+# String membership and the GAP wrappers conjugate_group and normal_core for projective subgroups.
+@testset "Projective string membership, conjugation and normal core" begin
+  matrix_S = matrix(ZZ, [0 -1; 1 0])
+  matrix_T = matrix(ZZ, [1 1; 0 1])
+
+  # Gamma_0(2): a matrix belongs to G exactly when its lower-left entry is even.
+  G = projective_modular_subgroup_via_right_action(cperm([1, 2]), cperm([2, 3]))
+  for (text, expected) in [("S^2 * T", true), ("T", true), ("S", false), ("ST", false),
+                           ("SST", true), ("s^-2*T", true), ("(S*T)^-3", true),
+                           ("S*T^2*S^-1", true), ("S*T*S^-1", false),
+                           ("T,S", true), ("S,T", false)]
+    @test is_word_element_of(text, G) == expected
+  end
+  @test_throws ArgumentError is_word_element_of("", G)
+
+  # Gamma_0(3): B lies in A^-1*K*A exactly when the lower-left entry of A*B*A^-1 is divisible by 3.
+  K = projective_modular_subgroup_via_right_action(cperm([1, 2], [3, 4]), cperm([2, 3, 4]))
+  A = matrix(ZZ, [0 -1; 1 1])
+  H = conjugate_group(K, A)
+  @test H isa Oscar.ProjectiveModularGroup
+  @test index(H) == 4
+  for M in (identity_matrix(ZZ, 2), matrix_S, matrix_T, matrix(ZZ, [2 1; -1 0]),
+            matrix(ZZ, [1 0; 1 1]), matrix(ZZ, [1 0; 3 1]))
+    @test (M in H) == iszero(mod((A*M*inv(A))[2, 1], 3))
+  end
+  @test conjugate_group(K, identity_matrix(ZZ, 2)) == K
+  @test conjugate_group(K, -A) == H
+  @test conjugate_group(H, inv(A)) == K
+  @test_throws ArgumentError conjugate_group(K, matrix(ZZ, [2 0; 0 1]))
+
+  N = normal_core(G)
+  @test index(N) == 6
+  @test issubset(N, G)
+  @test conjugate_group(N, matrix_S) == N
+  @test conjugate_group(N, matrix_T) == N
+  @test normal_core(N) == N
 end
