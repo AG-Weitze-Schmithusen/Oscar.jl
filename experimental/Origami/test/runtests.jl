@@ -118,6 +118,15 @@ end
   @test_throws ArgumentError elevator_origami(1, 1, 3)
 end
 
+@testset "Normal stored origamis" begin
+  # a normal stored origami converts to a normal origami whose squares are the group elements
+  G = alternating_group(4)
+  o = normal_stored_origami(cperm(G, [2, 4, 3]), cperm(G, [1, 3], [2, 4]), G)
+  p = Oscar.from_GAP_origami(as_permutation_representation(o))
+  @test degree(p) == order(G)
+  @test is_normal(p)
+end
+
 @testset "Listing strata" begin
   include("stratum_lists.jl")
   actual_strat_list = origamis([1, 1, 1, 1], 8)

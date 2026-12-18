@@ -155,6 +155,7 @@ function Base.show(io::IO, o::Origami)
 end
 
 GapObj(O::Origami) = O.o
+GapObj(O::NormalStoredOrigami) = O.o
 
 @doc raw"""
     stratum(o::Origami)
